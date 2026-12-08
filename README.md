@@ -1,3 +1,5 @@
+Бул биздин Flutter 2 аталышындагы FullStack АйТи курсубуздагы жасалган веб сайттын коддору ачык ушул реподо жарыяланат!
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
