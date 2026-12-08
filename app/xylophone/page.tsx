@@ -85,8 +85,8 @@ export default function XylophonePage() {
       />
 
       {/* Негизги бөлүк */}
-      <main className="flex flex-1 items-center justify-center px-6 py-10">
-        <section className="flex w-full max-w-2xl flex-col items-center rounded-3xl border border-white/10 bg-white/5 p-6 shadow-2xl shadow-black/40 backdrop-blur-md sm:p-8">
+      <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
+        <section className="flex w-full max-w-4xl flex-col items-center rounded-3xl border border-white/10 bg-white/5 p-5 shadow-2xl shadow-black/40 backdrop-blur-md sm:p-10">
           <span className="rounded-full border border-white/15 bg-white/10 px-4 py-1 text-xs font-semibold uppercase tracking-widest text-purple-200">
             5-сабак • Audio & Colors
           </span>
@@ -101,8 +101,8 @@ export default function XylophonePage() {
             териңиз
           </p>
 
-          {/* 7 нота баскычы (.map() аркылуу XylophoneKey компонентинен түзүлөт) */}
-          <div className="mt-7 flex w-full flex-col gap-3">
+          {/* 7 нота баскычы клавиатурадай туурасынан (1 → 7) жайгашат */}
+          <div className="mt-8 flex w-full items-center justify-center gap-2 sm:gap-4">
             {NOTES.map((note) => (
               <XylophoneKey
                 key={note.number}
