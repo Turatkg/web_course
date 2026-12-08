@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { BrandLogo } from "./components/BrandLogo";
 import { courseApps, type CourseAppItem } from "./data/courseApps";
 
 function AppCard({ item }: { item: CourseAppItem }) {
@@ -98,14 +98,7 @@ export default function HomePage() {
       <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Link href="/" className="flex items-center gap-3">
-            <Image
-              src="/logo_appitc.jpeg"
-              alt="AppITC Logo"
-              width={40}
-              height={40}
-              priority
-              className="h-10 w-10 rounded-xl border border-slate-200 bg-white object-cover shadow-sm"
-            />
+            <BrandLogo size="lg" priority />
             <div>
               <span className="block text-lg font-bold leading-tight tracking-tight text-slate-900">
                 FullStack Course 2
@@ -274,13 +267,7 @@ export default function HomePage() {
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-6 py-6 text-sm text-slate-500 sm:flex-row">
           <div className="flex items-center gap-2.5">
-            <Image
-              src="/logo_appitc.jpeg"
-              alt="AppITC Logo"
-              width={28}
-              height={28}
-              className="h-7 w-7 rounded-lg border border-slate-200 bg-white object-cover"
-            />
+            <BrandLogo size="sm" />
             <p className="font-medium text-slate-700">
               FullStack Course 2 — Веб версиясы
             </p>

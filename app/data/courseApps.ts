@@ -28,6 +28,7 @@ export const courseApps: CourseAppItem[] = [
     icon: "💎",
     accent: "#0891b2",
     bgTint: "#ecfeff",
+    href: "/im-rich",
   },
   {
     id: 3,
@@ -37,6 +38,7 @@ export const courseApps: CourseAppItem[] = [
     icon: "🪪",
     accent: "#0d9488",
     bgTint: "#f0fdfa",
+    href: "/visit-card",
   },
   {
     id: 4,
@@ -46,6 +48,7 @@ export const courseApps: CourseAppItem[] = [
     icon: "🎲",
     accent: "#ea580c",
     bgTint: "#fff7ed",
+    href: "/dice",
   },
   {
     id: 5,
@@ -55,6 +58,7 @@ export const courseApps: CourseAppItem[] = [
     icon: "🎵",
     accent: "#9333ea",
     bgTint: "#faf5ff",
+    href: "/xylophone",
   },
   {
     id: 6,

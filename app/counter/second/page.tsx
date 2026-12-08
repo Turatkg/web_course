@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { LessonHeader } from "../../components/LessonHeader";
 
 async function CountDisplay({
   searchParams,
@@ -31,38 +31,14 @@ export default function SecondPage({
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       {/* Веб-навигация */}
-      <header className="border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3 text-sm">
-            <Link
-              href="/"
-              className="flex items-center gap-2.5 font-medium text-slate-500 transition hover:text-blue-600"
-            >
-              <Image
-                src="/logo_appitc.jpeg"
-                alt="AppITC Logo"
-                width={32}
-                height={32}
-                className="h-8 w-8 rounded-lg border border-slate-200 bg-white object-cover"
-              />
-              <span>Башкы бет</span>
-            </Link>
-            <span className="text-slate-300">/</span>
-            <Link
-              href="/counter"
-              className="font-medium text-slate-500 transition hover:text-blue-600"
-            >
-              Counter App
-            </Link>
-            <span className="text-slate-300">/</span>
-            <span className="font-bold text-slate-900">Тапшырма 2</span>
-          </div>
-
-          <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
-            Тапшырма 2
-          </span>
-        </div>
-      </header>
+      <LessonHeader
+        breadcrumbs={[
+          { label: "Counter App", href: "/counter" },
+          { label: "Тапшырма 2" },
+        ]}
+        badgeText="Тапшырма 2"
+        badgeTone="emerald"
+      />
 
       {/* Негизги бөлүк */}
       <main className="flex flex-1 items-center justify-center px-6 py-12">

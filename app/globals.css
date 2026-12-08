@@ -1,19 +1,54 @@
 @import "tailwindcss";
 
+/* public/ папкасындагы локалдык шрифттерди туташтыруу (Flutter'деги pubspec.yaml -> fonts аналогу) */
+@font-face {
+  font-family: "Sofia";
+  src: url("/im_rich/fonts/Sofia-Regular.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Pacifico";
+  src: url("/im_rich/fonts/Pacifico-Regular.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Бүт сайт үчүн негизги фон жана текст түстөрү */
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
 }
 
+/* Tailwind CSS класстарына (font-sofia, font-pacifico) шрифттерди каттоо */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-sofia: "Sofia", cursive;
+  --font-pacifico: "Pacifico", cursive;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Кубик ыргытылганда 360 градус айланып чоңоюучу анимация (Flutter'деги TweenAnimationBuilder аналогу) */
+@keyframes diceRoll {
+  0% {
+    transform: scale(0.5) rotate(0deg);
+  }
+  100% {
+    transform: scale(1) rotate(360deg);
+  }
+}
+
+.animate-dice-roll {
+  animation: diceRoll 300ms ease-out;
 }
