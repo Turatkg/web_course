@@ -1,4 +1,4 @@
-import type { HourlyForecast, WeatherModel } from "../../weather/models/weather_model";
+import type { HourlyForecast, WeatherIcon, WeatherModel } from "../../weather/models/weather_model";
 
 const currentWeatherUrl = "https://api.openweathermap.org/data/2.5/weather";
 const forecastUrl = "https://api.openweathermap.org/data/2.5/forecast";
@@ -6,55 +6,33 @@ const forecastUrl = "https://api.openweathermap.org/data/2.5/forecast";
 interface OpenWeatherForecastItem {
   dt: number;
   main?: { temp?: number };
-  weather?: Array<{ main?: string }>;
+  weather?: Array<{ main?: string; icon?: string }>;
 }
 
-function mapCondition(condition: string): HourlyForecast["weatherType"] {
+function mapWeatherIcon(iconCode?: string, condition = ""): WeatherIcon {
+  const code = iconCode?.slice(0, 2);
+  const isNight = iconCode?.endsWith("n") ?? false;
+
+  switch (code) {
+    case "01": return isNight ? "clear-night" : "clear-day";
+    case "02": return isNight ? "partly-cloudy-night" : "partly-cloudy-day";
+    case "03":
+    case "04": return isNight ? "overcast-night" : "overcast-day";
+    case "09":
+    case "10": return "rain";
+    case "11": return isNight ? "thunderstorms-night-rain" : "thunderstorms-day-rain";
+    case "13": return "snow";
+    case "50": return isNight ? "fog-night" : "fog-day";
+  }
+
   const normalized = condition.toLowerCase();
-  if (normalized.includes("clear") || normalized.includes("sun")) return "sun";
-  if (["rain", "drizzle", "thunder", "storm", "snow"].some((part) => normalized.includes(part))) return "rain";
-  if (normalized.includes("few") || normalized.includes("partly")) return "cloud_sun";
-  return "cloud";
-}
-
-function getMockWeather(cityName: string, coordinates?: { lat: number; lon: number }): WeatherModel {
-  const city = coordinates
-    ? "Сиздин жайгашкан жериңиз"
-    : cityName.trim() || "Bishkek";
-  const localHour = new Date().getHours();
-  const startHour = Math.ceil(localHour / 3) * 3;
-  const hourlyForecast: HourlyForecast[] = [
-    { time: "азыр", temperature: 19, weatherType: "cloud_sun", isCurrent: true },
-    ...Array.from({ length: 5 }, (_, index) => {
-      const hour = (startHour + index * 3) % 24;
-      return {
-        time: `${String(hour).padStart(2, "0")}:00`,
-        temperature: 20 - Math.floor(index / 2),
-        weatherType: (index === 3 ? "rain" : index < 2 ? "sun" : "cloud") as HourlyForecast["weatherType"],
-        isCurrent: false,
-      };
-    }),
-  ];
-
-  return {
-    cityName: city,
-    country: coordinates || ["bishkek", "osh", "karakol", "naryn", "talas", "batken", "jalal-abad"].includes(city.toLowerCase())
-      ? "Кыргызстан"
-      : "Демо маалымат",
-    temperature: 19,
-    condition: "Clouds",
-    rainFall: "0 мм",
-    windSpeed: 19,
-    humidity: 64,
-    date: new Intl.DateTimeFormat("ky-KG", {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      timeZone: "Asia/Bishkek",
-    }).format(new Date()),
-    hourlyForecast,
-    isDemo: true,
-  };
+  if (normalized.includes("snow")) return "snow";
+  if (["rain", "drizzle"].some((part) => normalized.includes(part))) return "rain";
+  if (["thunder", "storm"].some((part) => normalized.includes(part))) return "thunderstorms-day-rain";
+  if (["fog", "mist", "haze"].some((part) => normalized.includes(part))) return "fog-day";
+  if (normalized.includes("clear")) return "clear-day";
+  if (normalized.includes("few") || normalized.includes("partly")) return "partly-cloudy-day";
+  return "overcast-day";
 }
 
 async function fetchWeather(url: URL): Promise<Response> {
@@ -85,7 +63,10 @@ export async function GET(request: Request) {
 
   const apiKey = process.env.OPENWEATHER_API_KEY;
   if (!apiKey) {
-    return Response.json(getMockWeather(city, hasCoordinates ? { lat: latitude!, lon: longitude! } : undefined));
+    return Response.json(
+      { error: "OpenWeather API ачкычы конфигурацияланган эмес. .env.local файлына OPENWEATHER_API_KEY кошуңуз." },
+      { status: 503 },
+    );
   }
 
   const locationParams = new URLSearchParams({ appid: apiKey, units: "metric" });
@@ -114,7 +95,12 @@ export async function GET(request: Request) {
     const currentCondition = current.weather?.[0]?.main ?? "Clouds";
     const currentTemperature = Math.round(current.main?.temp ?? 19);
     const hourlyForecast: HourlyForecast[] = [
-      { time: "азыр", temperature: currentTemperature, weatherType: mapCondition(currentCondition), isCurrent: true },
+      {
+        time: "азыр",
+        temperature: currentTemperature,
+        icon: mapWeatherIcon(current.weather?.[0]?.icon, currentCondition),
+        isCurrent: true,
+      },
       ...(Array.isArray(forecast.list) ? (forecast.list as OpenWeatherForecastItem[]).slice(0, 5).map((item) => ({
         time: new Intl.DateTimeFormat("ky-KG", {
           hour: "2-digit",
@@ -122,7 +108,7 @@ export async function GET(request: Request) {
           timeZone: "Asia/Bishkek",
         }).format(new Date(item.dt * 1000)),
         temperature: Math.round(item.main?.temp ?? currentTemperature),
-        weatherType: mapCondition(item.weather?.[0]?.main ?? "Clouds"),
+        icon: mapWeatherIcon(item.weather?.[0]?.icon, item.weather?.[0]?.main),
         isCurrent: false,
       })) : []),
     ];
@@ -133,6 +119,7 @@ export async function GET(request: Request) {
       country: current.sys?.country ?? "",
       temperature: current.main?.temp ?? currentTemperature,
       condition: current.weather?.[0]?.description ?? currentCondition,
+      icon: mapWeatherIcon(current.weather?.[0]?.icon, currentCondition),
       rainFall: `${rain} мм`,
       windSpeed: Math.round((current.wind?.speed ?? 0) * 3.6),
       humidity: current.main?.humidity ?? 0,
@@ -143,7 +130,6 @@ export async function GET(request: Request) {
         timeZone: "Asia/Bishkek",
       }).format(new Date()),
       hourlyForecast,
-      isDemo: false,
     };
     return Response.json(result);
   } catch {

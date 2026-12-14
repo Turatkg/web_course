@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import { BrandLogo } from "./BrandLogo";
 
@@ -21,6 +21,7 @@ interface LessonHeaderProps {
   breadcrumbs: BreadcrumbItem[]; // "Башкы бет" артынан келүүчү бет жолдору
   badgeText: string; // Оң бурчтагы текст (мис: "Тапшырма 3")
   badgeTone?: keyof typeof badgeToneStyles; // Белгинин түсү
+  trailingActions?: ReactNode;
 }
 
 // Бардык сабак беттери үчүн жалпы үстүнкү шапка (Flutter'деги AppBar аналогу)
@@ -28,6 +29,7 @@ export function LessonHeader({
   breadcrumbs,
   badgeText,
   badgeTone = "blue",
+  trailingActions,
 }: LessonHeaderProps) {
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/85 backdrop-blur-md">
@@ -64,12 +66,15 @@ export function LessonHeader({
           ))}
         </nav>
 
-        {/* Оң жагы: сабактын тапшырма белгиси */}
-        <span
-          className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ring-1 ${badgeToneStyles[badgeTone]}`}
-        >
-          {badgeText}
-        </span>
+        <div className="flex shrink-0 items-center gap-3">
+          {trailingActions}
+          {/* Оң жагы: сабактын тапшырма белгиси */}
+          <span
+            className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ${badgeToneStyles[badgeTone]}`}
+          >
+            {badgeText}
+          </span>
+        </div>
       </div>
     </header>
   );

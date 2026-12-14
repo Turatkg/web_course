@@ -5,13 +5,6 @@ interface HourlyForecastWidgetProps {
   hourlyList: HourlyForecast[];
 }
 
-const weatherImages = {
-  cloud_sun: "cloud_sun.png",
-  sun: "sun.png",
-  cloud: "cloud.png",
-  rain: "rainy.png",
-} as const;
-
 export function HourlyForecastWidget({ hourlyList }: HourlyForecastWidgetProps) {
   return (
     <section aria-labelledby="forecast-title" className="pt-1">
@@ -29,7 +22,7 @@ export function HourlyForecastWidget({ hourlyList }: HourlyForecastWidgetProps) 
           >
             <span className="text-[11px] font-medium text-slate-700">{item.time}</span>
             <Image
-              src={`/weather_app/${weatherImages[item.weatherType]}`}
+              src={`/weather_app/icons/${item.icon}.svg`}
               alt=""
               width={34}
               height={34}

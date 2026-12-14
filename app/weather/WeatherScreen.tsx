@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { LessonHeader } from "../components/LessonHeader";
 import { appColors } from "./constants/app_colors";
 import type { WeatherModel } from "./models/weather_model";
@@ -81,15 +82,33 @@ export function WeatherScreen() {
 
   return (
     <div className="flex min-h-screen flex-col text-slate-800" style={{ background: `linear-gradient(180deg, ${appColors.gradientTop}, ${appColors.gradientMiddle} 52%, ${appColors.gradientBottom})` }}>
-      <LessonHeader breadcrumbs={[{ label: "8-сабак: Weather App" }]} badgeText="Тапшырма 9" badgeTone="blue" />
+      <LessonHeader
+        breadcrumbs={[{ label: "8-сабак: Weather App" }]}
+        badgeText="Тапшырма 9"
+        badgeTone="blue"
+        trailingActions={
+          <>
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Шаарды издөө"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-slate-800 transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-700"
+            >
+              <Image src="/weather_app/icons/search.svg" alt="" width={24} height={24} />
+            </button>
+            <button
+              type="button"
+              onClick={useCurrentLocation}
+              aria-label="Учурдагы жайгашкан жер"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-slate-800 transition hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-700"
+            >
+              <Image src="/weather_app/icons/my_location.svg" alt="" width={24} height={24} />
+            </button>
+          </>
+        }
+      />
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-8 sm:px-6">
-        <nav aria-label="Аба ырайын башкаруу" className="flex items-center justify-between py-2">
-          <button type="button" onClick={() => setSearchOpen(true)} aria-label="Шаарды издөө" className="flex h-11 w-11 items-center justify-center rounded-full text-2xl text-slate-800 transition hover:bg-white/30 focus-visible:outline-2 focus-visible:outline-slate-800">⌕</button>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-700/70">Weather</p>
-          <button type="button" onClick={useCurrentLocation} aria-label="Учурдагы жайгашкан жер" className="flex h-11 w-11 items-center justify-center rounded-full text-xl text-slate-800 transition hover:bg-white/30 focus-visible:outline-2 focus-visible:outline-slate-800">◎</button>
-        </nav>
-
         {weather && (
           <section aria-label="Учурдагы аба ырайы" className="pt-1">
             <h1 className="max-w-full break-words text-3xl font-medium leading-tight text-slate-800 sm:text-4xl">
@@ -102,7 +121,7 @@ export function WeatherScreen() {
                 <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-800/20 border-t-slate-800" role="status" aria-label="Аба ырайы жүктөлүүдө" />
               ) : (
                 <div className="flex items-center justify-center gap-2 sm:gap-5">
-                  <WeatherArtWidget condition={weather.condition} size={150} />
+                  <WeatherArtWidget condition={weather.condition} icon={weather.icon} size={150} />
                   <div className="min-w-0">
                     <p className="whitespace-nowrap text-6xl font-bold leading-none tracking-tight sm:text-7xl">
                       {Math.round(weather.temperature)}<sup className="ml-1 align-top text-xl font-medium">°C</sup>
@@ -113,9 +132,6 @@ export function WeatherScreen() {
               )}
             </div>
 
-            {weather.isDemo && (
-              <p className="-mt-1 text-center text-xs font-medium text-slate-700/70">Демо маалымат · чыныгы аба ырайы үчүн API ачкычын кошуңуз</p>
-            )}
           </section>
         )}
 
@@ -128,9 +144,9 @@ export function WeatherScreen() {
 
         {weather && (
           <div className="mt-1 grid gap-2.5">
-            <WeatherDetailCard image="umbrella.png" title="Жаан-чачын" value={weather.rainFall} />
-            <WeatherDetailCard image="wind.png" title="Шамал" value={`${weather.windSpeed} км/саат`} />
-            <WeatherDetailCard image="drop.png" title="Нымдуулук" value={`${weather.humidity}%`} />
+            <WeatherDetailCard icon="umbrella" title="Жаан-чачын" value={weather.rainFall} />
+            <WeatherDetailCard icon="wind" title="Шамал" value={`${weather.windSpeed} км/саат`} />
+            <WeatherDetailCard icon="humidity" title="Нымдуулук" value={`${weather.humidity}%`} />
           </div>
         )}
 
