@@ -88,6 +88,7 @@ export const courseApps: CourseAppItem[] = [
     icon: "☀️",
     accent: "#d97706",
     bgTint: "#fffbeb",
+    href: "/weather",
   },
   {
     id: 9,
