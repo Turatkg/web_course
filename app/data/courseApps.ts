@@ -78,6 +78,7 @@ export const courseApps: CourseAppItem[] = [
     icon: "⚖️",
     accent: "#e11d48",
     bgTint: "#fff1f2",
+    href: "/bmi_calculator",
   },
   {
     id: 8,
