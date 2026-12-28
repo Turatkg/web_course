@@ -118,5 +118,6 @@ export const courseApps: CourseAppItem[] = [
     icon: "📰",
     accent: "#475569",
     bgTint: "#f8fafc",
+    href: "/news",
   },
 ];
