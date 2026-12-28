@@ -108,6 +108,7 @@ export const courseApps: CourseAppItem[] = [
     icon: "🌍",
     accent: "#16a34a",
     bgTint: "#f0fdf4",
+    href: "/country-quiz",
   },
   {
     id: 11,
