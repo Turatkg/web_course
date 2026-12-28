@@ -98,6 +98,7 @@ export const courseApps: CourseAppItem[] = [
     icon: "💬",
     accent: "#0284c7",
     bgTint: "#f0f9ff",
+    href: "/flash-chat",
   },
   {
     id: 10,

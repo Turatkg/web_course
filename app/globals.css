@@ -52,3 +52,22 @@ body {
 .animate-dice-roll {
   animation: diceRoll 300ms ease-out;
 }
+
+/* Flash Chat аталышынын ар бир тамгасы үчүн толкун анимациясы (AnimatedFlashTitle аналогу) */
+@keyframes flashWave {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  20% {
+    transform: translateY(-12px);
+  }
+  40% {
+    transform: translateY(0);
+  }
+}
+
+.animate-flash-wave {
+  display: inline-block;
+  animation: flashWave 2.2s ease-in-out infinite;
+}

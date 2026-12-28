@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { BrandLogo } from "./components/BrandLogo";
+import { Header } from "./components/Header";
+import { Footer } from "./components/Footer";
 import { courseApps, type CourseAppItem } from "./data/courseApps";
 
 function AppCard({ item }: { item: CourseAppItem }) {
@@ -95,46 +96,7 @@ export default function HomePage() {
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       {/* Веб-сайттын үстүнкү навигациясы (Navbar) */}
-      <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Link href="/" className="flex items-center gap-3">
-            <BrandLogo size="lg" priority />
-            <div>
-              <span className="block text-lg font-bold leading-tight tracking-tight text-slate-900">
-                FullStack Course 2
-              </span>
-              <span className="block text-xs font-medium text-slate-500">
-                Web Portfolio Hub
-              </span>
-            </div>
-          </Link>
-
-          <nav className="hidden items-center gap-6 md:flex">
-            <Link
-              href="/"
-              className="text-sm font-semibold text-slate-900 transition hover:text-blue-600"
-            >
-              Башкы бет
-            </Link>
-            <a
-              href="#apps"
-              className="text-sm font-medium text-slate-600 transition hover:text-blue-600"
-            >
-              Колдонмолор
-            </a>
-            <Link
-              href="/counter"
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700"
-            >
-              Counter App
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 md:hidden">
-            {readyCount}/{courseApps.length} даяр
-          </div>
-        </div>
-      </header>
+      <Header />
 
       {/* Негизги бөлүк */}
       <main className="flex-1">
@@ -264,17 +226,7 @@ export default function HomePage() {
       </main>
 
       {/* Веб-сайттын төмөнкү бөлүгү (Footer) */}
-      <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-6 py-6 text-sm text-slate-500 sm:flex-row">
-          <div className="flex items-center gap-2.5">
-            <BrandLogo size="sm" />
-            <p className="font-medium text-slate-700">
-              FullStack Course 2 — Веб версиясы
-            </p>
-          </div>
-          <p>Next.js & Tailwind CSS менен жасалды</p>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }
