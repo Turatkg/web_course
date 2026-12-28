@@ -190,3 +190,62 @@ export async function markMessagesAsRead({
     .eq("receiver_id", myId)
     .eq("is_read", false);
 }
+
+// Ар бир колдонуучудан келген окула элек билдирүүлөрдүн санын эсептөө ({ senderId: count })
+export async function fetchUnreadCounts(
+  myId: string
+): Promise<Record<string, number>> {
+  const { data, error } = await supabase
+    .from(MESSAGES_TABLE)
+    .select("sender_id")
+    .eq("receiver_id", myId)
+    .eq("is_read", false);
+
+  if (error) throw error;
+
+  const counts: Record<string, number> = {};
+  for (const row of data as Array<{ sender_id: string | null }>) {
+    const senderId = row.sender_id;
+    if (senderId) {
+      counts[senderId] = (counts[senderId] ?? 0) + 1;
+    }
+  }
+  return counts;
+}
+
+// Мага келген жаңы (окула элек) билдирүүлөрдүн санына реалдуу убакытта жазылуу
+export function subscribeToUnreadCounts(
+  myId: string,
+  onUpdate: (counts: Record<string, number>) => void
+): () => void {
+  const load = async () => {
+    try {
+      const counts = await fetchUnreadCounts(myId);
+      onUpdate(counts);
+    } catch {
+      // Ката кетсе учурдагы маанини сактай беребиз
+    }
+  };
+
+  void load();
+
+  const channel = supabase
+    .channel(`unread_counts_${myId}`)
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: MESSAGES_TABLE,
+        filter: `receiver_id=eq.${myId}`,
+      },
+      () => {
+        void load();
+      }
+    )
+    .subscribe();
+
+  return () => {
+    void supabase.removeChannel(channel);
+  };
+}

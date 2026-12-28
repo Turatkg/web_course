@@ -6,6 +6,7 @@ import {
   markMessagesAsRead,
   sendMessage,
   subscribeToRoomMessages,
+  subscribeToUnreadCounts,
   subscribeToUsers,
 } from "../services/chatService";
 import {
@@ -29,6 +30,7 @@ export function ChatWorkspace({
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [usersLoading, setUsersLoading] = useState(true);
   const [usersError, setUsersError] = useState("");
+  const [unreadCounts, setUnreadCounts] = useState<Record<string, number>>({});
 
   const [selectedPeer, setSelectedPeer] = useState<UserProfile | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -61,6 +63,11 @@ export function ChatWorkspace({
     );
 
     return unsubscribe;
+  }, [currentUser.id]);
+
+  // 1.5. Ар бир колдонуучудан келген окула элек билдирүүлөрдүн санына реалдуу убакытта жазылуу
+  useEffect(() => {
+    return subscribeToUnreadCounts(currentUser.id, setUnreadCounts);
   }, [currentUser.id]);
 
   // 2. Тандалган колдонуучунун чат бөлмөсүнө реалдуу убакытта жазылуу
@@ -102,6 +109,13 @@ export function ChatWorkspace({
     setMessages([]);
     setMessagesLoading(true);
     setSendError("");
+    // Чат ачылганда ал колдонуучунун окула элек белгисин дароо нөлдөө
+    setUnreadCounts((prev) => {
+      if (!prev[peer.id]) return prev;
+      const next = { ...prev };
+      delete next[peer.id];
+      return next;
+    });
   }
 
   // Жаңы билдирүү жөнөтүү (Supabase `messages` таблицасына жазуу)
@@ -136,13 +150,23 @@ export function ChatWorkspace({
   }
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
-  const filteredUsers = normalizedQuery
-    ? users.filter(
-        (u) =>
-          u.displayName.toLowerCase().includes(normalizedQuery) ||
-          u.email.toLowerCase().includes(normalizedQuery)
-      )
-    : users;
+  const filteredUsers = (
+    normalizedQuery
+      ? users.filter(
+          (u) =>
+            u.displayName.toLowerCase().includes(normalizedQuery) ||
+            u.email.toLowerCase().includes(normalizedQuery)
+        )
+      : users
+  )
+    .slice()
+    // Жаңы билдирүү жазган колдонуучулар тизменин үстүнө чыгат
+    .sort((a, b) => (unreadCounts[b.id] ?? 0) - (unreadCounts[a.id] ?? 0));
+
+  const totalUnread = Object.values(unreadCounts).reduce(
+    (sum, count) => sum + count,
+    0
+  );
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
@@ -161,6 +185,11 @@ export function ChatWorkspace({
                 <h2 className="text-base font-bold text-slate-900">
                   Flash Chat
                 </h2>
+                {totalUnread > 0 && (
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-600 px-1.5 text-[11px] font-bold text-white">
+                    {totalUnread > 99 ? "99+" : totalUnread}
+                  </span>
+                )}
               </div>
               <p className="truncate text-xs text-slate-500">
                 {currentUser.displayName} ({currentUser.email})
@@ -215,6 +244,7 @@ export function ChatWorkspace({
               <div className="flex flex-col gap-2">
                 {filteredUsers.map((user) => {
                   const isSelected = selectedPeer?.id === user.id;
+                  const unread = isSelected ? 0 : (unreadCounts[user.id] ?? 0);
                   return (
                     <button
                       key={user.id}
@@ -223,7 +253,9 @@ export function ChatWorkspace({
                       className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl border p-3 text-left transition ${
                         isSelected
                           ? "border-blue-300 bg-blue-50/70"
-                          : "border-slate-200/70 bg-white hover:border-slate-300 hover:bg-slate-50"
+                          : unread > 0
+                            ? "border-blue-200 bg-blue-50/40 hover:border-blue-300 hover:bg-blue-50/70"
+                            : "border-slate-200/70 bg-white hover:border-slate-300 hover:bg-slate-50"
                       }`}
                     >
                       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-100 text-base font-bold text-blue-600">
@@ -237,6 +269,14 @@ export function ChatWorkspace({
                           {user.email}
                         </p>
                       </div>
+                      {unread > 0 && (
+                        <span
+                          className="inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 px-2 text-xs font-bold text-white shadow-xs"
+                          title={`${unread} жаңы билдирүү`}
+                        >
+                          {unread > 99 ? "99+" : unread}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
